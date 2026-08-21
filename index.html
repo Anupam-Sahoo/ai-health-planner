@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health & Fitness Assistant</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-card: rgba(30, 41, 59, 0.7);
+            --accent-primary: #8b5cf6;
+            --accent-glow: #6366f1;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --radius-lg: 20px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        header .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            color: #c084fc;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #ffffff, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-card, .results-card {
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 14px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px 12px 38px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        select option {
+            background-color: #0f172a;
+            color: var(--text-main);
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .btn-submit {
+            margin-top: 10px;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-glow));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -5px rgba(99, 102, 241, 0.6);
+        }
+
+        /* Results Display */
+        .results-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .placeholder-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px 20px;
+            margin: auto 0;
+        }
+
+        .placeholder-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .metric-box {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 16px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-box span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .metric-box h3 {
+            font-size: 1.4rem;
+            color: #a7f3d0;
+            margin-top: 4px;
+        }
+
+        .output-section {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .output-section h4 {
+            font-size: 0.95rem;
+            color: #c084fc;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .formatted-text {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 40px 0;
+            margin: auto 0;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--accent-primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Interactive Chat Section */
+        .chat-section {
+            margin-top: 10px;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .chat-section h4 {
+            font-size: 0.95rem;
+            color: #c084fc;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-box {
+            max-height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 5px;
+            margin-bottom: 12px;
+        }
+
+        .chat-box::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chat-box::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 4px;
+        }
+
+        .chat-msg {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .chat-msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-glow));
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-msg.assistant {
+            align-self: flex-start;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid var(--glass-border);
+            color: #cbd5e1;
+            border-bottom-left-radius: 2px;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input-wrapper input {
+            padding-left: 14px;
+            flex: 1;
+        }
+
+        .chat-input-wrapper button {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 16px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-input-wrapper button:hover {
+            background: var(--accent-glow);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="badge"><i class="fa-solid fa-bolt"></i> Powered by Groq AI</div>
+        <h1>AI Health & Fitness Planner</h1>
+        <p>Get personalized nutrition & fitness guidance generated live by AI via Groq.</p>
+    </header>
+
+    <div class="layout-grid">
+        <!-- Input Form -->
+        <div class="form-card">
+            <form id="healthForm">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="goal">Primary Objective</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-bullseye"></i>
+                            <select id="goal" required>
+                                <option value="Weight Loss">Weight Loss & Fat Reduction</option>
+                                <option value="Weight Gain">Weight Gain & Muscle Building</option>
+                                <option value="Maintain Weight">Maintain Weight & Fitness</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-user"></i>
+                            <input type="number" id="age" min="15" max="100" placeholder="22" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-venus-mars"></i>
+                            <select id="gender" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weight">Weight (kg)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-weight-scale"></i>
+                            <input type="number" id="weight" step="0.1" placeholder="70" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="height">Height (cm)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-ruler-vertical"></i>
+                            <input type="number" id="height" placeholder="175" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="activity">Activity Level</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-person-running"></i>
+                            <select id="activity" required>
+                                <option value="1.2">Sedentary (Little or no exercise)</option>
+                                <option value="1.375">Lightly Active (1-3 days/week)</option>
+                                <option value="1.55">Moderately Active (3-5 days/week)</option>
+                                <option value="1.725">Very Active (6-7 days/week)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="diet">Dietary Preference</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-utensils"></i>
+                            <select id="diet" required>
+                                <option value="No Restrictions">Standard / Anything</option>
+                                <option value="Vegetarian">Vegetarian</option>
+                                <option value="Vegan">Vegan</option>
+                                <option value="Keto">Keto</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span>Generate AI Plan</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Output Dashboard -->
+        <div class="results-card">
+            <div id="placeholderState" class="placeholder-state">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <h3>No Plan Generated Yet</h3>
+                <p>Enter your details on the left to generate your personalized program.</p>
+            </div>
+
+            <div id="loader" class="loader">
+                <div class="spinner"></div>
+                <p>Generating plan with Groq AI...</p>
+            </div>
+
+            <div id="resultsContent" style="display: none;">
+                <div class="metrics-row">
+                    <div class="metric-box">
+                        <span>Target Calories</span>
+                        <h3 id="targetCaloriesDisplay">--</h3>
+                    </div>
+                    <div class="metric-box">
+                        <span>Est. TDEE</span>
+                        <h3 id="tdeeDisplay">--</h3>
+                    </div>
+                </div>
+
+                <div class="output-section">
+                    <h4><i class="fa-solid fa-bowl-food"></i> Custom Meal Structure</h4>
+                    <div class="formatted-text" id="dietOutput"></div>
+                </div>
+
+                <div class="output-section">
+                    <h4><i class="fa-solid fa-dumbbell"></i> Recommended Workout Routine</h4>
+                    <div class="formatted-text" id="workoutOutput"></div>
+                </div>
+
+                <!-- Chat Section -->
+                <div class="chat-section">
+                    <h4><i class="fa-solid fa-comments"></i> Ask AI Assistant</h4>
+                    <div class="chat-box" id="chatBox">
+                        <div class="chat-msg assistant">Hello! I'm here to help customize or clarify anything about your plan. What would you like to know?</div>
+                    </div>
+                    <form id="chatForm" class="chat-input-wrapper">
+                        <input type="text" id="chatInput" placeholder="Ask a question (e.g. Can I swap oats for eggs?)..." required>
+                        <button type="submit" id="chatSendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Paste your valid Groq API key here (starts with 'gsk_')
+const GROQ_API_KEY = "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";
+
+let conversationHistory = [];
+let userPlanContext = "";
+
+document.getElementById('healthForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    if (!GROQ_API_KEY || GROQ_API_KEY === "gsk_YOUR_ACTUAL_GROQ_API_KEY_HERE") {
+        alert("Please paste your valid Groq API key in index.html.");
+        return;
+    }
+
+    const age = parseInt(document.getElementById('age').value);
+    const gender = document.getElementById('gender').value;
+    const weight = parseFloat(document.getElementById('weight').value);
+    const height = parseFloat(document.getElementById('height').value);
+    const activity = parseFloat(document.getElementById('activity').value);
+    const goal = document.getElementById('goal').value;
+    const diet = document.getElementById('diet').value;
+
+    // Toggle UI States
+    document.getElementById('placeholderState').style.display = 'none';
+    document.getElementById('resultsContent').style.display = 'none';
+    document.getElementById('loader').style.display = 'block';
+
+    // 1. Calculate BMR & TDEE (Mifflin-St Jeor)
+    let bmr = (gender === 'Male') 
+        ? (10 * weight) + (6.25 * height) - (5 * age) + 5 
+        : (10 * weight) + (6.25 * height) - (5 * age) - 161;
+        
+    let tdee = Math.round(bmr * activity);
+    let targetCalories = tdee;
+
+    if (goal.includes('Loss')) targetCalories -= 500;
+    if (goal.includes('Gain')) targetCalories += 400;
+
+    document.getElementById('targetCaloriesDisplay').innerText = `${Math.round(targetCalories)} kcal`;
+    document.getElementById('tdeeDisplay').innerText = `${tdee} kcal`;
+
+    // 2. Fetch live recommendations from Groq API
+    try {
+        const aiPlan = await fetchGroqAIPlan(GROQ_API_KEY, { age, gender, weight, height, goal, diet, targetCalories });
+        document.getElementById('dietOutput').innerText = aiPlan.diet;
+        document.getElementById('workoutOutput').innerText = aiPlan.workout;
+        
+        // Save plan context and setup conversation history for chat box
+        userPlanContext = `User Profile: Age ${age}, ${gender}, ${weight}kg, ${height}cm, Goal: ${goal}, Diet: ${diet}, Target Intake: ${targetCalories} kcal.\nDiet Plan:\n${aiPlan.diet}\nWorkout Plan:\n${aiPlan.workout}`;
+        
+        conversationHistory = [
+            {
+                role: "system",
+                content: `You are an expert nutritionist and personal trainer. Answer follow-up questions concisely based on this user's generated health plan:\n\n${userPlanContext}`
+            }
+        ];
+
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('resultsContent').style.display = 'block';
+    } catch (error) {
+        console.error("API Error Details:", error);
+        alert(`API Error: ${error.message}`);
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('placeholderState').style.display = 'block';
+    }
+});
+
+async function fetchGroqAIPlan(apiKey, data) {
+    const endpoint = "https://api.groq.com/openai/v1/chat/completions";
+    
+    const prompt = `Create a specific, realistic daily health strategy tailored to:
+- Age: ${data.age}, Gender: ${data.gender}, Weight: ${data.weight}kg, Height: ${data.height}cm
+- Primary Goal: ${data.goal}
+- Dietary Preference: ${data.diet}
+- Target Daily Intake: ${data.targetCalories} kcal
+
+Return strictly valid JSON with no markdown formatting or text outside the JSON object:
+{
+  "diet": "Breakfast:\\n- Details\\n\\nLunch:\\n- Details\\n\\nSnacks:\\n- Details\\n\\nDinner:\\n- Details",
+  "workout": "Weekly Structure:\\n- Details\\n\\nKey Exercises:\\n- Details\\n\\nCardio & Recovery:\\n- Details"
+}`;
+
+    const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${apiKey}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            model: "openai/gpt-oss-120b",
+            messages: [
+                {
+                    role: "system",
+                    content: "You are an expert nutritionist and personal trainer. Output ONLY raw valid JSON."
+                },
+                {
+                    role: "user",
+                    content: prompt
+                }
+            ],
+            temperature: 0.5
+        })
+    });
+
+    if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(`Groq API Error (${response.status}): ${errData.error?.message || 'Request failed'}`);
+    }
+
+    const jsonRes = await response.json();
+    let rawContent = jsonRes.choices[0].message.content.trim();
+
+    if (rawContent.startsWith("```")) {
+        rawContent = rawContent.replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/\s*```$/, '');
+    }
+
+    const parsedContent = JSON.parse(rawContent);
+    
+    return {
+        diet: parsedContent.diet,
+        workout: parsedContent.workout
+    };
+}
+
+// Chat Functionality
+document.getElementById('chatForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const chatInput = document.getElementById('chatInput');
+    const userQuery = chatInput.value.trim();
+    if (!userQuery) return;
+
+    appendChatMessage('user', userQuery);
+    chatInput.value = '';
+
+    conversationHistory.push({ role: "user", content: userQuery });
+
+    const chatBox = document.getElementById('chatBox');
+    const tempMsg = document.createElement('div');
+    tempMsg.className = 'chat-msg assistant';
+    tempMsg.innerText = "Thinking...";
+    chatBox.appendChild(tempMsg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${GROQ_API_KEY}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                model: "openai/gpt-oss-120b",
+                messages: conversationHistory,
+                temperature: 0.7
+            })
+        });
+
+        if (!response.ok) throw new Error("Failed to fetch response.");
+
+        const jsonRes = await response.json();
+        const reply = jsonRes.choices[0].message.content.trim();
+        
+        chatBox.removeChild(tempMsg);
+        appendChatMessage('assistant', reply);
+        conversationHistory.push({ role: "assistant", content: reply });
+    } catch (err) {
+        chatBox.removeChild(tempMsg);
+        appendChatMessage('assistant', "Sorry, I couldn't process that request. Please try again.");
+    }
+});
+
+function appendChatMessage(sender, text) {
+    const chatBox = document.getElementById('chatBox');
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `chat-msg ${sender}`;
+    msgDiv.innerText = text;
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+</script>
+
+</body>
+</html>
